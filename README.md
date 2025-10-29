@@ -8,12 +8,13 @@ A private, self-hosted, and encrypted file-sharing system built with Python/Flas
 
 All comprehensive details regarding setup, configuration, prerequisites, technology stack, and usage are provided in the included guide:
 
-* **[The Non-Coder's Guide: Secure File Share Setup](documentation.html)**
+* **[The Non-Coder's Guide: Secure File Share Setup](index.html)**
 
 Please refer to this file for instructions on installation, setting up Telegram/Local storage, and running the application.
 
 ## 📝 License
 
 This project is licensed under the [MIT License](LICENSE).
+
 
 
