@@ -144,7 +144,7 @@
                     Environment (`.venv`).</p>
                 <ul class="list-decimal ml-6 space-y-2 mt-3 text-gray-300">
                     <li>Open your server's Command Prompt (Windows) or Terminal (Linux/Mac).</li>
-                    <li>Navigate to the folder containing your project files (`app.py`, `index.html`,
+                    <li>Navigate to the folder containing your project files (`app.py`, `website.html`,
                         `requirements.txt`).</li>
                     <li>Type the following command to create the environment:
                         <div class="code-block mt-2">$ python3.12 -m venv .venv</div>
@@ -199,7 +199,7 @@
             </ol>
             <p class="tip-box p-3 rounded mt-4">
                 <strong class="font-bold">Folder Check:</strong> After this step, your project folder will contain:
-                <code class="font-mono">app.py</code>, <code class="font-mono">index.html</code>, <code
+                <code class="font-mono">app.py</code>, <code class="font-mono">Website.html</code>, <code
                     class="font-mono">requirements.txt</code>, the new <code class="font-mono">.venv</code> folder, and
                 your secret <code class="font-mono">encryption.key</code> file.
             </p>
@@ -222,12 +222,12 @@
             </div>
 
             <div class="step-card p-6 rounded-lg shadow-md">
-                <h3 class="font-bold text-xl mb-2">3B. Update Your Website Code (`index.html`)</h3>
+                <h3 class="font-bold text-xl mb-2">3B. Update Your Website Code (`website.html`)</h3>
                 <p class="text-gray-300 mb-3">You need to paste that configuration into the <code
-                        class="font-mono">index.html</code> file so your website knows how to talk to your Firebase
+                        class="font-mono">website.html</code> file so your website knows how to talk to your Firebase
                     project.</p>
                 <ul class="list-disc ml-6 space-y-2 mt-3 text-gray-300">
-                    <li>Open <code class="font-mono">index.html</code> in a simple text editor.</li>
+                    <li>Open <code class="font-mono">website.html</code> in a simple text editor.</li>
                     <li>Look for the section where the Firebase code is initialized. Find the placeholder comment inside
                         the `firebaseConfig` variable.</li>
                     <li>Replace the placeholder with the entire JavaScript configuration you copied in the previous
