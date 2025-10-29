@@ -1,0 +1,11 @@
+Flask==2.3.3
+Flask-CORS==4.0.0
+Flask-Session==0.5.0
+python-telegram-bot==20.7
+opencv-python
+cryptography==41.0.7
+Werkzeug==2.3.8
+numpy<2.0.0
+setuptools>=65.5.0
+
+#pyhton version 3.12, 3.11 olny 

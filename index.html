@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Non-Coder's Guide: Secure File Share Setup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Colors updated to Indigo/Dark Gray for consistency with app UI */
+            --primary-color: #6366f1;
+            /* Indigo 500 */
+            --secondary-color: #4f46e5;
+            /* Indigo 600 */
+            --text-color: #e5e7eb;
+            /* Light Gray */
+            --bg-color: #1f2937;
+            /* Dark Gray */
+            --card-bg: #374151;
+            /* Medium Dark Gray */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container-main {
+            max-width: 900px;
+        }
+
+        .header-bg {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+
+        .step-card {
+            background-color: var(--card-bg);
+            border-left: 5px solid var(--primary-color);
+            transition: box-shadow 0.3s;
+        }
+
+        .step-card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .code-block {
+            background-color: #111827;
+            /* Extra Dark Gray for code */
+            color: #d1d5db;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-size: 0.875rem;
+        }
+
+        /* Adjusted styles for dark mode */
+        .tip-box {
+            background-color: #1e40af;
+            /* Darker Blue */
+            border-left: 4px solid #3b82f6;
+            /* Blue 500 */
+            color: #bfdbfe;
+            /* Light Blue Text */
+        }
+
+        .admin-note {
+            background-color: #92400e;
+            /* Dark Amber */
+            border-left: 4px solid #fbbf24;
+            /* Amber 400 */
+            color: #fcd34d;
+            /* Light Amber Text */
+        }
+
+        .important-note {
+            background-color: #374151;
+            /* Match card bg */
+            border: 2px solid #ef4444;
+            /* Red border */
+            color: #fca5a5;
+            /* Light Red Text */
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-bg py-12 shadow-xl">
+        <div class="container-main mx-auto px-4 text-white">
+            <h1 class="text-4xl sm:text-5xl font-extrabold mb-2">
+                Your Secure File Share Server
+            </h1>
+            <p class="text-xl font-light opacity-90">
+                A non-coder's guide to a fully working 24/7 file sharing service.
+            </p>
+        </div>
+    </div>
+
+    <main class="container-main mx-auto px-4 py-10">
+
+        <!-- Introduction & Purpose -->
+        <section class="mb-10 p-6 rounded-lg shadow-lg" style="background-color: var(--card-bg);">
+            <h2 class="text-2xl font-bold mb-4 text-primary-color">What is this project?</h2>
+            <p class="text-lg mb-4">
+                This is a private, encrypted file sharing system. It runs on a small, always-on computer in your home
+                (like a Raspberry Pi or an old laptop). You own all the data, and it's protected by your own encryption
+                key.
+            </p>
+            <p class="mb-2">
+                <strong class="font-bold">Key Benefits:</strong>
+            </p>
+            <ul class="list-disc ml-6 space-y-1 text-gray-300">
+                <li><strong class="text-indigo-300">Security:</strong> Files are scrambled (encrypted) before saving,
+                    meaning no one can read them without your secret key.</li>
+                <li><strong class="text-indigo-300">24/7 Access:</strong> Runs constantly on your home server.</li>
+                <li><strong class="text-indigo-300">Flexible Storage:</strong> Saves files locally or securely to a
+                    private Telegram channel.</li>
+            </ul>
+            <p class="mt-4 admin-note p-3 rounded">
+                <strong class="font-bold">CRITICAL REQUIREMENT:</strong> This project *only* works with **Python 3.12**
+                or **Python 3.11**. If your computer has an older version or later, you must download the correct one
+                from the
+                official Python website first!
+            </p>
+        </section>
+
+        <!-- STEP 1: Setting up the Environment -->
+        <h2 class="text-3xl font-bold mb-6 mt-10 text-secondary-color">STEP 1: Prepare Your Computer and Files</h2>
+        <div class="space-y-6">
+            <div class="step-card p-6 rounded-lg shadow-md">
+                <h3 class="font-bold text-xl mb-2">1A. The Python Version Check</h3>
+                <p class="text-gray-300 mb-3">Make sure your home server (Raspberry Pi, old laptop, etc.) has **Python
+                    3.12** installed. This is crucial for the program to run correctly.</p>
+                <p class="text-gray-300">If you don't have it, install it now.</p>
+            </div>
+
+            <div class="step-card p-6 rounded-lg shadow-md">
+                <h3 class="font-bold text-xl mb-2">1B. Create a Safe Space (The Virtual Environment)</h3>
+                <p class="text-gray-300">We need a clean, isolated area for the program. This is called a Virtual
+                    Environment (`.venv`).</p>
+                <ul class="list-decimal ml-6 space-y-2 mt-3 text-gray-300">
+                    <li>Open your server's Command Prompt (Windows) or Terminal (Linux/Mac).</li>
+                    <li>Navigate to the folder containing your project files (`app.py`, `index.html`,
+                        `requirements.txt`).</li>
+                    <li>Type the following command to create the environment:
+                        <div class="code-block mt-2">$ python3.12 -m venv .venv</div>
+                    </li>
+                    <li>Now, activate it (this tells your computer to use the isolated environment):
+                        <div class="code-block mt-2">
+                            <p>$ source .venv/bin/activate <span class="text-gray-500"># For Linux/Mac</span></p>
+                            <p>$ .venv\Scripts\activate <span class="text-gray-500"># For Windows</span></p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="step-card p-6 rounded-lg shadow-md">
+                <h3 class="font-bold text-xl mb-2">1C. Install the Program's Dependencies</h3>
+                <p class="text-gray-300">The program needs specific libraries to work. The `requirements.txt` file lists
+                    them all. Run this command while your `.venv` is activated:</p>
+                <div class="code-block mt-2">$ pip install -r requirements.txt</div>
+            </div>
+        </div>
+
+
+        <!-- STEP 2: The Security Layer (Encryption Key) -->
+        <h2 class="text-3xl font-bold mb-6 mt-10 text-secondary-color">STEP 2: Create Your Encryption Key (SECURITY)
+        </h2>
+        <div class="step-card p-6 rounded-lg shadow-md">
+            <p class="text-gray-300 mb-3">Every file you upload is scrambled (encrypted) with a secret key. This is your
+                most important secret! **Keep this key safe.**</p>
+            <ol class="list-decimal ml-6 space-y-2 mt-3 text-gray-300">
+                <li>
+                    <p>Open your Terminal/Command Prompt (still in the activated `.venv`) and run these commands one by
+                        one to generate a new key:</p>
+                    <div class="code-block mt-2">
+                        <p>$ python</p>
+                        <p>>> from cryptography.fernet import Fernet</p>
+                        <p>>> print(Fernet.generate_key().decode())</p>
+                        <p>>> exit()</p>
+                    </div>
+                </li>
+                <li>
+                    <p>A long string of letters and numbers will appear (e.g., <code
+                            class="font-mono text-red-400">k3y_Hh9x...</code>). <strong class="text-red-400">COPY THIS
+                            KEY. DO NOT SHARE IT.</strong></p>
+                </li>
+                <li>
+                    <p>In your project folder, create a new file named <code class="font-mono">encryption.key</code>
+                        (use a simple text editor).</p>
+                </li>
+                <li>
+                    <p>Paste *only* the copied key string into this file and save it.</p>
+                </li>
+            </ol>
+            <p class="tip-box p-3 rounded mt-4">
+                <strong class="font-bold">Folder Check:</strong> After this step, your project folder will contain:
+                <code class="font-mono">app.py</code>, <code class="font-mono">index.html</code>, <code
+                    class="font-mono">requirements.txt</code>, the new <code class="font-mono">.venv</code> folder, and
+                your secret <code class="font-mono">encryption.key</code> file.
+            </p>
+        </div>
+
+
+        <!-- STEP 3: Firebase and Admin Setup -->
+        <h2 class="text-3xl font-bold mb-6 mt-10 text-secondary-color">STEP 3: Set up Firebase (User Accounts)</h2>
+        <div class="space-y-6">
+            <div class="step-card p-6 rounded-lg shadow-md">
+                <h3 class="font-bold text-xl mb-2">3A. Get the Firebase Configuration</h3>
+                <p class="text-gray-300 mb-3">We use Google Firebase to handle user sign-in securely. You need to create
+                    a project and get its unique settings.</p>
+                <ol class="list-decimal ml-6 space-y-2 mt-3 text-gray-300">
+                    <li>Go to the **Firebase website** and create a new project.</li>
+                    <li>Once the project is created, click the **Web icon (`</>`)** to add a web app.</li>
+                    <li>Copy the configuration code block. It will be a set of key-value pairs like <code
+                            class="font-mono">{ apiKey: "...", appId: "..." }</code>.</li>
+                </ol>
+            </div>
+
+            <div class="step-card p-6 rounded-lg shadow-md">
+                <h3 class="font-bold text-xl mb-2">3B. Update Your Website Code (`index.html`)</h3>
+                <p class="text-gray-300 mb-3">You need to paste that configuration into the <code
+                        class="font-mono">index.html</code> file so your website knows how to talk to your Firebase
+                    project.</p>
+                <ul class="list-disc ml-6 space-y-2 mt-3 text-gray-300">
+                    <li>Open <code class="font-mono">index.html</code> in a simple text editor.</li>
+                    <li>Look for the section where the Firebase code is initialized. Find the placeholder comment inside
+                        the `firebaseConfig` variable.</li>
+                    <li>Replace the placeholder with the entire JavaScript configuration you copied in the previous
+                        step. Save the file.
+                        <div class="code-block mt-2">
+                            <p>// BEFORE</p>
+                            <p>const firebaseConfig = { /* PASTE CONFIG HERE */ };</p>
+                            <p>// AFTER (Example)</p>
+                            <p>const firebaseConfig = {</p>
+                            <p> apiKey: "AIza...",</p>
+                            <p> authDomain: "fileshare-123.firebaseapp.com",</p>
+                            <p> // ... more lines</p>
+                            <p>};</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="step-card p-6 rounded-lg shadow-md admin-note">
+                <h3 class="font-bold text-xl mb-2 text-yellow-300">3C. Create the Admin User (<strong
+                        class="text-red-300">admin@fileshare.com</strong>)</h3>
+                <p class="mb-3">The Python program is specially coded to give full **Administration and Management
+                    rights** *only* to the user with the exact email <strong
+                        class="text-red-300">admin@fileshare.com</strong>. All other users are standard users.</p>
+                <p class="mb-3">This is how you "get" the admin account:</p>
+                <ol class="list-decimal ml-6 space-y-2 mt-3">
+                    <li>In your Firebase project console, go to **Build** -> **Authentication**.</li>
+                    <li>Click the **'Get started'** button and enable the **'Email/Password'** sign-in method.</li>
+                    <li>Go to the **'Users'** tab. Click **'Add user'**.</li>
+                    <li>You **MUST** enter the email <strong class="text-red-300">admin@fileshare.com</strong> and set a
+                        strong, secure password.</li>
+                </ol>
+                <p class="mt-3">After you run the server and log in with this email, the Python app will recognize you
+                    as the administrator.</p>
+            </div>
+        </div>
+
+
+        <!-- STEP 4: Configuration in Python -->
+        <h2 class="text-3xl font-bold mb-6 mt-10 text-secondary-color">STEP 4: Choose Your Storage & Configure Secrets
+        </h2>
+        <div class="step-card p-6 rounded-lg shadow-md">
+            <p class="text-gray-300 mb-3">Open the **<code class="font-mono">app.py</code>** file in your text editor.
+                We will change the values at the top under the <code class="font-mono"># --- CONFIGURATION ---</code>
+                section.</p>
+
+            <h4 class="font-bold text-lg mt-4 mb-2 text-primary-color">A. Important Note on File Naming</h4>
+            <div class="p-4 rounded-lg shadow-md important-note">
+                <p class="font-bold text-red-400">Warning: No Visual Previews!</p>
+                <p class="text-sm mt-1">
+                    For security, this system does not generate image or video previews. When uploading, please **use
+                    descriptive file names** (e.g., `Travel-Invoice-2025.pdf` instead of `scan0001.jpg`) so you can
+                    easily identify and manage your files later in the web interface.
+                </p>
+            </div>
+
+
+            <h4 class="font-bold text-lg mt-6 mb-2">B. Choose Storage Mode</h4>
+            <p class="text-gray-300">Change this line to choose where files are saved:</p>
+            <div class="code-block mt-2">
+                STORAGE_MODE = 'telegram' <span class="text-gray-500"># Save to Telegram Cloud (Recommended)</span>
+                <br>
+                STORAGE_MODE = 'local' <span class="text-gray-500"># Save to your server's disk</span>
+            </div>
+
+            <h4 class="font-bold text-lg mt-6 mb-2">C. If Using Telegram Storage (Mandatory Steps)</h4>
+            <ol class="list-decimal ml-6 space-y-2 mt-3 text-gray-300">
+                <li>
+                    <strong class="font-medium">Get a Bot Token:</strong> Search for **@BotFather** on Telegram and send
+                    the command <code class="font-mono">/newbot</code>. Follow the steps. BotFather will give you a
+                    <strong class="text-red-400">BOT_TOKEN</strong> (a long string).
+                </li>
+                <li>
+                    <strong class="font-medium">Create a Private Channel/Group:</strong> Create a new Private Channel or
+                    Group. You **MUST** add your new bot as an **Administrator** to this Channel/Group.
+                </li>
+                <li>
+                    <strong class="font-medium">Get the Channel ID:</strong> This ID tells your bot exactly where to
+                    send files.
+                    <ul class="list-disc ml-6 space-y-1 mt-1">
+                        <li>Send *any* message in the Channel/Group you just created. This ensures Telegram registers
+                            the chat.</li>
+                        <li>Open a new Command Prompt/Terminal window (where your virtual environment is **not**
+                            running).</li>
+                        <li>Run the following command, replacing `<BOT_TOKEN>` with the token you got from BotFather:
+                                <div class="code-block mt-2">
+                                    <p>$ curl "https://api.telegram.org/bot<span
+                                            class="text-red-400">YOUR_BOT_TOKEN_HERE</span>/getUpdates"</p>
+                                </div>
+                        </li>
+                        <li>The response will be a long block of text (JSON). You need to carefully search this response
+                            for the value labeled **<code class="font-mono">"chat": {"id": ...}</code>**.</li>
+                        <li>The number after <code class="font-mono">"id":</code> (e.g., <code
+                                class="font-mono">-1001234567890</code>) is your **CHANNEL_ID**. It must be a negative
+                            number if it's a private group/channel.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong class="font-medium">Update `app.py`:</strong> Replace the placeholder values in <code
+                        class="font-mono">app.py</code> with your new secrets:
+                    <div class="code-block mt-2">
+                        <p>BOT_TOKEN = 'PASTE_YOUR_BOT_TOKEN_HERE'</p>
+                        <p>CHANNEL_ID = 'PASTE_YOUR_CHANNEL_ID_HERE'</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+
+        <!-- STEP 5: Launching the Server -->
+        <h2 class="text-3xl font-bold mb-6 mt-10 text-secondary-color">STEP 5: Launch and Initial Folders</h2>
+        <div class="step-card p-6 rounded-lg shadow-md">
+            <h3 class="font-bold text-xl mb-2">5A. Launch the Server</h3>
+            <p class="text-gray-300 mb-3">Make sure your `.venv` is still activated (it will show <code
+                    class="font-mono">(.venv)</code> at the start of your prompt). Then, run the server:</p>
+            <div class="code-block mt-2">$ python app.py</div>
+            <p class="text-gray-300 mt-3">The server is now running! It will tell you the exact URL (usually <code
+                    class="font-mono">http://0.0.0.0:5000</code>). You can access it from a web browser on another
+                computer in your home network by replacing <code class="font-mono">0.0.0.0</code> with your server's
+                local IP address.</p>
+
+            <h3 class="font-bold text-xl mb-2 mt-6">5B. What Happens on Your Server's Folder? (File Creation)</h3>
+            <p class="text-gray-300 mb-3">When the server runs for the first time, it automatically creates these files
+                and folders to keep track of everything:</p>
+            <ul class="list-disc ml-6 space-y-2 text-gray-300">
+                <li><strong class="font-medium text-indigo-300">local_storage/</strong>: A new folder created to store
+                    your encrypted files **if** you choose the <code class="font-mono">'local'</code> storage mode.</li>
+                <li><strong class="font-medium text-indigo-300">files.json</strong>: This is the file database. It
+                    stores the *name* and *link* (or local path) of every file you upload, along with its encryption ID,
+                    download limits, and expiration date.</li>
+                <li><strong class="font-medium text-indigo-300">users.json</strong>: This file stores the data about the
+                    users who have logged in. This is where the server remembers that <code
+                        class="font-mono">admin@fileshare.com</code> has special privileges.</li>
+            </ul>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container-main mx-auto px-4 text-center text-sm">
+            &copy; 2025 Secure File Share Hub. Guide simplified for easy home setup.
+        </div>
+    </footer>
+</body>
+
+</html>

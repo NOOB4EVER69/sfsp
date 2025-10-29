@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure File Sharing Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        /* Base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Lighter, more modern gradient */
+            background: linear-gradient(135deg, #a7bfe8 0%, #6190e8 100%);
+            min-height: 100vh;
+            padding: 10px;
+            /* Reduced padding for better mobile view */
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            /* More modern rounding */
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            /* Stronger, deeper shadow */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 95vh;
+            /* Increased min-height */
+        }
+
+        /* Header Styles - Improved responsiveness for mobile */
+        header {
+            padding: 20px 24px;
+            background: #ffffff;
+            /* Solid white header */
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            /* Allow wrapping on small screens */
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            /* Smaller title on mobile */
+            color: #1e3a8a;
+            /* Darker, professional blue */
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 24px;
+        }
+
+        /* Upload Area - Smoother and more distinct */
+        .upload-area {
+            height: 180px;
+            /* Taller area */
+            border: 4px dashed #6366f1;
+            /* Brighter indigo */
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            background-color: #f7f7ff;
+            /* Light indigo background */
+        }
+
+        .upload-area:hover {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .disabled-upload {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Tab Buttons - Cleaner design */
+        .tab-btn-container {
+            display: flex;
+            gap: 5px;
+            /* Reduced gap */
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            /* Scrollable tabs on mobile */
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            /* Slightly adjusted padding */
+            border-radius: 10px 10px 0 0;
+            /* Smoother corner on top */
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            /* Prevents button from shrinking on mobile */
+        }
+
+        .tab-btn:hover {
+            color: #4f46e5;
+            background: #f7f7ff;
+        }
+
+        .tab-btn.active {
+            color: #4f46e5;
+            border-bottom: 3px solid #4f46e5;
+            background: #eef2ff;
+        }
+
+        /* File Card - More visual depth */
+        .file-card {
+            background: #ffffff;
+            border: 1px solid #f3f4f6;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            /* Fixes potential overflow issue */
+        }
+
+        .file-card:hover {
+            transform: translateY(-4px);
+            /* Stronger lift */
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Stat Card - More vibrant gradient */
+        .stat-card {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            /* Brighter blue gradient */
+            color: white;
+            border-radius: 15px;
+            /* Increased rounding */
+            padding: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.02);
+        }
+
+        /* Dashboard Grid - Better responsive behavior */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            /* Min size adjusted for mobile */
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.08);
+            /* More subtle shadow */
+            margin-bottom: 20px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            /* Darker backdrop */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            transform: scale(1);
+            /* Base transform */
+            transition: transform 0.3s ease-out;
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #4f46e5;
+            animation: spin 1s ease infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+                min-height: 100vh;
+                box-shadow: none;
+            }
+
+            body {
+                padding: 0;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            header h1 {
+                margin-bottom: 10px;
+                font-size: 1.25rem;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                /* Stack cards on mobile */
+            }
+
+            .file-grid {
+                grid-template-columns: 1fr;
+                /* Stack file cards on mobile */
+            }
+
+            .chart-container {
+                padding: 15px;
+            }
+
+            .modal-content {
+                width: 95%;
+                /* Take up more screen space */
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="container">
+        <header>
+            <h1 class="text-3xl font-bold">🚀 Secure File Sharing</h1>
+            <div id="authStatus" class="text-sm font-medium text-gray-600">Initializing...</div>
+        </header>
+
+        <div id="appContent" class="main-content hidden">
+            <div id="dashboardSection" class="mb-8">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">📊 Dashboard Overview</h2>
+
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3 class="text-lg font-semibold mb-2 opacity-90">Total Files</h3>
+                        <p id="totalFiles" class="text-4xl font-extrabold">0</p>
+                        <p id="recentFiles" class="text-sm opacity-80">0 new this week</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3 class="text-lg font-semibold mb-2 opacity-90">Storage Used</h3>
+                        <p id="totalStorage" class="text-4xl font-extrabold">0 MB</p>
+                        <p class="text-sm opacity-80">Total storage</p>
+                    </div>
+
+                    <div class="stat-card" id="adminStat1" style="display: none;">
+                        <h3 class="text-lg font-semibold mb-2 opacity-90">Total Users</h3>
+                        <p id="totalUsers" class="text-4xl font-extrabold">0</p>
+                        <p id="activeUsers" class="text-sm opacity-80">0 active</p>
+                    </div>
+
+                    <div class="stat-card" id="adminStat2" style="display: none;">
+                        <h3 class="text-lg font-semibold mb-2 opacity-90">System Files</h3>
+                        <p id="systemFiles" class="text-4xl font-extrabold">0</p>
+                        <p class="text-sm opacity-80">All users</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="chart-container">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700">Recent Activity</h3>
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700">File Types Distribution</h3>
+                        <canvas id="fileTypeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="uploadSection" class="mb-8 p-6 bg-indigo-50 rounded-2xl shadow-lg transition-all">
+                <label for="fileInput" class="upload-area flex flex-col items-center justify-center">
+                    <svg class="w-12 h-12 text-indigo-700 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 014 4v2m-5 4H9m1.5-4l-3 3m0 0l3 3">
+                        </path>
+                    </svg>
+                    <p class="text-xl font-bold text-indigo-800">Drag & drop or Click to Upload</p>
+                    <p class="text-sm text-indigo-600 mt-1">(Max 100MB)</p>
+                </label>
+                <input type="file" id="fileInput" onchange="handleFileSelect(this.files)" />
+            </div>
+
+            <div class="mb-6 tab-btn-container">
+                <button id="dashboardTab" class="tab-btn active" onclick="showTab('dashboard')">🏠 Dashboard</button>
+                <button id="myFilesTab" class="tab-btn" onclick="showTab('myFiles')">📁 My Files</button>
+                <button id="allFilesTab" class="tab-btn hidden" onclick="showTab('allFiles')">🌐 All Files</button>
+                <button id="usersTab" class="tab-btn hidden" onclick="showTab('users')">🧑‍💻 Users</button>
+            </div>
+
+            <div id="tabContent">
+                <div id="myFiles" class="tab-pane hidden">
+                    <div id="myFilesContainer"
+                        class="file-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    </div>
+                    <p id="noMyFilesMessage" class="text-center text-gray-500 mt-10 text-lg hidden">😔 No files found.
+                        Upload something to get started!</p>
+                </div>
+
+                <div id="allFiles" class="tab-pane hidden">
+                    <div id="allFilesContainer"
+                        class="file-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    </div>
+                    <p id="noAllFilesMessage" class="text-center text-gray-500 mt-10 text-lg hidden">📂 No files in the
+                        system.</p>
+                </div>
+
+                <div id="users" class="tab-pane hidden">
+                    <div class="bg-white rounded-xl shadow-2xl overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                                        User</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                                        Email</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                                        Files</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                                        Joined</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                                        Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="bg-white divide-y divide-gray-100">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer id="appFooter"
+            class="p-4 bg-gray-100 text-center text-gray-600 flex justify-between items-center text-sm border-t border-gray-200 hidden">
+            <span id="userIdDisplay" class="font-medium">User ID: Loading...</span>
+            <button onclick="logout()"
+                class="text-red-500 hover:text-red-700 font-bold transition duration-150 py-1 px-3 rounded-lg hover:bg-red-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Logout
+            </button>
+        </footer>
+    </div>
+
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="authTitle" class="text-3xl font-bold mb-6 text-center text-indigo-700">Sign In</h3>
+
+
+
+            <input type="email" id="authEmail" placeholder="Email Address"
+                class="w-full p-3 mb-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 transition duration-200"
+                required>
+            <input type="password" id="authPassword" placeholder="Password"
+                class="w-full p-3 mb-6 border border-gray-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 transition duration-200"
+                required>
+
+            <button id="authPrimaryBtn" onclick="handleAuth()"
+                class="w-full bg-indigo-600 text-white p-3 rounded-xl hover:bg-indigo-700 transition duration-300 font-bold shadow-md hover:shadow-lg transform hover:scale-[1.01]">Sign
+                In</button>
+
+            <p class="text-center mt-6 text-sm">
+                <a href="#" onclick="toggleAuthMode()" id="authToggleLink"
+                    class="text-indigo-500 hover:text-indigo-700 font-medium transition duration-200">Need an account?
+                    Register</a>
+            </p>
+            <p id="authError" class="text-red-600 text-center font-medium mt-4 hidden"></p>
+        </div>
+    </div>
+
+    <div id="loadingModal" class="modal-overlay hidden">
+        <div class="modal-content flex flex-col items-center">
+            <div class="spinner mb-4"></div>
+            <p class="text-lg font-semibold text-indigo-600" id="loadingMessage">Uploading file to server...</p>
+        </div>
+    </div>
+
+    <div id="messageModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 id="messageTitle" class="text-2xl font-bold mb-4 text-center"></h3>
+            <p id="messageBody" class="mb-6 text-center text-gray-600"></p>
+            <button onclick="closeMessageModal()"
+                class="w-full bg-indigo-600 text-white p-3 rounded-xl hover:bg-indigo-700 transition duration-200 font-bold">OK</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- FIREBASE IMPORTS (Original imports maintained) ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, deleteDoc, onSnapshot, collection, query, addDoc, serverTimestamp, setLogLevel, setDoc, getDoc, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global state and utility variables (Original variables maintained)
+        let app;
+        let db;
+        let auth;
+        let currentUser = null;
+        let allFiles = [];
+        let isAuthReady = false;
+        let isRegisterMode = false;
+        let userRole = 'basic';
+        let activityChart = null;
+        let fileTypeChart = null;
+        let storageMode = 'local';
+
+        const ADMIN_EMAILS = ['admin@fileshare.com'];
+
+        // --- FIREBASE CONFIG (Original config maintained) ---
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY_HERE",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID",
+            measurementId: "YOUR_MEASUREMENT_ID"
+        };
+
+        // --- UTILITY FUNCTIONS (Original utility functions maintained) ---
+        function showModal(id, title = '', body = '', isError = false) {
+            const modal = document.getElementById(id);
+            if (!modal) {
+                console.error(`Modal with id ${id} not found`);
+                return;
+            }
+
+            if (id === 'messageModal') {
+                const titleEl = document.getElementById('messageTitle');
+                const bodyEl = document.getElementById('messageBody');
+                if (titleEl && bodyEl) {
+                    titleEl.textContent = title;
+                    bodyEl.textContent = body;
+                    // Adjusted classes for the updated UI
+                    titleEl.classList.toggle('text-red-700', isError);
+                    titleEl.classList.toggle('text-indigo-700', !isError);
+                }
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeMessageModal() {
+            const modal = document.getElementById('messageModal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getFileIcon(fileType) {
+            switch (true) {
+                case fileType.startsWith('image/'):
+                    return '🖼️';
+                case fileType.startsWith('video/'):
+                    return '🎬';
+                case fileType.startsWith('audio/'):
+                    return '🎧';
+                case fileType.includes('pdf'):
+                    return '📄';
+                case fileType.includes('zip') || fileType.includes('tar'):
+                    return '📦';
+                default:
+                    return '📝';
+            }
+        }
+
+        function showLoadingModal(message) {
+            const loadingMessage = document.getElementById('loadingMessage');
+            const loadingModal = document.getElementById('loadingModal');
+
+            if (loadingMessage && loadingModal) {
+                loadingMessage.textContent = message;
+                loadingModal.classList.remove('hidden');
+            }
+        }
+
+        function hideLoadingModal() {
+            const loadingModal = document.getElementById('loadingModal');
+            if (loadingModal) {
+                loadingModal.classList.add('hidden');
+            }
+        }
+
+        function showMessage(title, body, isError = false) {
+            showModal('messageModal', title, body, isError);
+        }
+
+        // --- INITIALIZATION (Original logic maintained) ---
+        async function initializeFirebase() {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                console.log("Firebase initialized successfully");
+
+                // Listen for auth state changes
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
+                        await handleUserSignIn(user);
+                    } else {
+                        currentUser = null;
+                        handleUserSignOut();
+                    }
+                });
+
+                isAuthReady = true;
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                showMessage("Firebase Error", "Failed to initialize Firebase. Please refresh the page.", true);
+            }
+        }
+
+        // --- AUTHENTICATION HANDLERS (Original logic maintained) ---
+        async function handleUserSignIn(user) {
+            try {
+                const isAdmin = ADMIN_EMAILS.includes(user.email);
+                userRole = isAdmin ? 'admin' : 'basic';
+
+                // Send handshake to backend
+                const response = await fetch('/auth_handshake', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        uid: user.uid,
+                        username: user.email,
+                        is_admin: isAdmin
+                    })
+                });
+
+                if (response.ok) {
+                    updateUIForUser(user, isAdmin);
+                    await checkSystemStatus(); // Check system status
+                    loadDashboardData();
+                    loadFiles();
+                } else {
+                    const errorData = await response.json();
+                    console.error('Backend handshake failed:', errorData);
+                    await signOut(auth);
+                }
+            } catch (error) {
+                console.error('Error during sign-in:', error);
+                await signOut(auth);
+            }
+        }
+
+        function handleUserSignOut() {
+            const authModal = document.getElementById('authModal');
+            const appContent = document.getElementById('appContent');
+            const appFooter = document.getElementById('appFooter');
+            const authStatus = document.getElementById('authStatus');
+
+            if (authModal) authModal.classList.remove('hidden');
+            if (appContent) appContent.classList.add('hidden');
+            if (appFooter) appFooter.classList.add('hidden');
+            if (authStatus) authStatus.textContent = 'Not signed in';
+        }
+
+        async function handleAuth() {
+            const emailInput = document.getElementById('authEmail');
+            const passwordInput = document.getElementById('authPassword');
+            const errorElement = document.getElementById('authError');
+
+            if (!emailInput || !passwordInput || !errorElement) {
+                console.error('Auth elements not found');
+                return;
+            }
+
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            if (!email || !password) {
+                errorElement.textContent = 'Please enter both email and password';
+                errorElement.classList.remove('hidden');
+                return;
+            }
+
+            errorElement.classList.add('hidden');
+
+            try {
+                let userCredential;
+                if (isRegisterMode) {
+                    userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    showMessage("Registration Successful", "Account created successfully! You are now signed in.");
+                } else {
+                    userCredential = await signInWithEmailAndPassword(auth, email, password);
+                }
+
+                // Auth state listener will handle the rest
+            } catch (error) {
+                console.error('Auth error:', error);
+                let errorMessage = 'Authentication failed. Please try again.';
+
+                if (error.code === 'auth/invalid-credential') {
+                    errorMessage = 'Invalid email or password.';
+                } else if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'No account found with this email.';
+                } else if (error.code === 'auth/wrong-password') {
+                    errorMessage = 'Incorrect password.';
+                } else if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = 'An account with this email already exists.';
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = 'Password should be at least 6 characters.';
+                }
+
+                errorElement.textContent = errorMessage;
+                errorElement.classList.remove('hidden');
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                await signOut(auth);
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            const title = document.getElementById('authTitle');
+            const primaryBtn = document.getElementById('authPrimaryBtn');
+            const toggleLink = document.getElementById('authToggleLink');
+            const message = document.getElementById('authMessage');
+
+            if (title && primaryBtn && toggleLink && message) {
+                if (isRegisterMode) {
+                    title.textContent = 'Create Account';
+                    primaryBtn.textContent = 'Register';
+                    toggleLink.textContent = 'Already have an account? Sign In';
+                    message.textContent = 'Create a new account to start sharing files securely. Use admin@fileshare.com for admin access.';
+                } else {
+                    title.textContent = 'Sign In';
+                    primaryBtn.textContent = 'Sign In';
+                    toggleLink.textContent = 'Need an account? Register';
+                    message.textContent = 'Use admin@fileshare.com to log in as an administrator.';
+                }
+            }
+
+            const authError = document.getElementById('authError');
+            if (authError) {
+                authError.classList.add('hidden');
+            }
+        }
+
+        // --- SYSTEM STATUS (Original logic maintained) ---
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/api/system/status', {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const status = result.status;
+                    storageMode = status.storage_mode;
+
+                    const authStatus = document.getElementById('authStatus');
+                    if (authStatus) {
+                        if (status.storage_mode === 'local') {
+                            authStatus.innerHTML += ' <span class="text-yellow-600 font-bold">(Local Storage)</span>'; // Updated colors
+                        } else if (status.telegram_configured) {
+                            authStatus.innerHTML += ' <span class="text-green-600 font-bold">(Telegram)</span>'; // Updated colors
+                        } else {
+                            authStatus.innerHTML += ' <span class="text-red-600 font-bold">(Storage Error)</span>'; // Updated colors
+                        }
+                    }
+
+                    return status;
+                }
+            } catch (error) {
+                console.error('Status check error:', error);
+                return null;
+            }
+        }
+
+        // --- UI UPDATES (Original logic maintained) ---
+        function updateUIForUser(user, isAdmin) {
+            const authModal = document.getElementById('authModal');
+            const appContent = document.getElementById('appContent');
+            const appFooter = document.getElementById('appFooter');
+            const authStatus = document.getElementById('authStatus');
+            const userIdDisplay = document.getElementById('userIdDisplay');
+
+            if (authModal) authModal.classList.add('hidden');
+            if (appContent) appContent.classList.remove('hidden');
+            if (appFooter) appFooter.classList.remove('hidden');
+
+            // Added emoji for better visual
+            if (authStatus) authStatus.innerHTML = `Signed in: <strong>${user.email}</strong> (${isAdmin ? 'Admin 👑' : 'User'})`;
+            if (userIdDisplay) userIdDisplay.textContent = `User: ${user.email}`;
+
+            // Show/hide admin tabs and stats
+            const allFilesTab = document.getElementById('allFilesTab');
+            const usersTab = document.getElementById('usersTab');
+            const adminStat1 = document.getElementById('adminStat1');
+            const adminStat2 = document.getElementById('adminStat2');
+
+            if (isAdmin) {
+                if (allFilesTab) allFilesTab.classList.remove('hidden');
+                if (usersTab) usersTab.classList.remove('hidden');
+                if (adminStat1) adminStat1.style.display = 'block';
+                if (adminStat2) adminStat2.style.display = 'block';
+            } else {
+                if (allFilesTab) allFilesTab.classList.add('hidden');
+                if (usersTab) usersTab.classList.add('hidden');
+                if (adminStat1) adminStat1.style.display = 'none';
+                if (adminStat2) adminStat2.style.display = 'none';
+            }
+
+            // Show dashboard by default
+            showTab('dashboard');
+        }
+
+        // --- TAB MANAGEMENT (Original logic maintained) ---
+        function showTab(tabName) {
+            // Hide all tab panes
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabPanes.forEach(pane => {
+                if (pane) pane.classList.add('hidden');
+            });
+
+            // Deactivate all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => {
+                if (btn) btn.classList.remove('active');
+            });
+
+            // Show selected tab pane
+            const selectedPane = document.getElementById(tabName);
+            if (selectedPane) {
+                selectedPane.classList.remove('hidden');
+            }
+
+            // Activate selected tab button
+            const selectedTab = document.getElementById(`${tabName}Tab`);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+
+            // Refresh data if needed
+            if (tabName === 'dashboard') {
+                loadDashboardData();
+            } else if (tabName === 'users' && userRole === 'admin') {
+                loadAdminData();
+            } else if (tabName === 'myFiles' || tabName === 'allFiles') {
+                displayFiles();
+            }
+        }
+
+        // --- FILE MANAGEMENT (Original logic maintained) ---
+        async function handleFileSelect(files) {
+            if (!files || files.length === 0) return;
+
+            const file = files[0];
+            if (file.size > 100 * 1024 * 1024) {
+                showMessage("File Too Large", "Please select a file smaller than 100MB.", true);
+                return;
+            }
+
+            showLoadingModal("Uploading file to server...");
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const storageType = result.file.storage_type || 'local';
+                    const storageMsg = storageType === 'telegram' ? ' (Telegram)' : ' (Local Storage)';
+                    showMessage("Upload Successful", `File "${file.name}" uploaded successfully!${storageMsg}`);
+                    loadDashboardData();
+                    loadFiles();
+                } else {
+                    throw new Error(result.error || 'Upload failed');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showMessage("Upload Failed", error.message || "An error occurred during upload.", true);
+            } finally {
+                hideLoadingModal();
+                const fileInput = document.getElementById('fileInput');
+                if (fileInput) fileInput.value = '';
+            }
+        }
+
+        async function downloadFile(fileId, filename) {
+            try {
+                showLoadingModal("Downloading file...");
+
+                const response = await fetch(`/download/${fileId}`, {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Download failed');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                hideLoadingModal();
+                showMessage("Download Complete", `File "${filename}" downloaded successfully!`);
+            } catch (error) {
+                console.error('Download error:', error);
+                hideLoadingModal();
+                showMessage("Download Failed", error.message || "An error occurred during download.", true);
+            }
+        }
+
+        async function deleteFile(fileId, filename) {
+            if (!confirm(`Are you sure you want to delete "${filename}"? This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/files/${fileId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showMessage("File Deleted", `File "${filename}" has been deleted.`);
+                    loadDashboardData();
+                    loadFiles();
+                } else {
+                    throw new Error(result.message || 'Delete failed');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showMessage("Delete Failed", error.message || "An error occurred while deleting the file.", true);
+            }
+        }
+
+        // --- DASHBOARD & DATA LOADING (Original logic maintained) ---
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard/stats', {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    updateDashboardUI(result.stats);
+                } else {
+                    throw new Error(result.error || 'Failed to load dashboard data');
+                }
+            } catch (error) {
+                console.error('Dashboard data error:', error);
+            }
+        }
+
+        function updateDashboardUI(stats) {
+            // Update basic stats
+            const totalFilesEl = document.getElementById('totalFiles');
+            const recentFilesEl = document.getElementById('recentFiles');
+            const totalStorageEl = document.getElementById('totalStorage');
+
+            if (totalFilesEl) totalFilesEl.textContent = stats.total_files;
+            if (recentFilesEl) recentFilesEl.textContent = `${stats.recent_files} new this week`;
+            // Used a new utility function for better formatting on the display
+            if (totalStorageEl) totalStorageEl.textContent = formatFileSize(stats.total_size);
+
+            // Update admin stats
+            if (stats.admin_stats) {
+                const totalUsersEl = document.getElementById('totalUsers');
+                const activeUsersEl = document.getElementById('activeUsers');
+                const systemFilesEl = document.getElementById('systemFiles');
+
+                if (totalUsersEl) totalUsersEl.textContent = stats.admin_stats.total_users;
+                if (activeUsersEl) activeUsersEl.textContent = `${stats.admin_stats.active_users} active`;
+                if (systemFilesEl) systemFilesEl.textContent = stats.admin_stats.total_files_system;
+            }
+
+            // Update charts
+            updateCharts(stats.files || []);
+        }
+
+        function updateCharts(files) {
+            // Activity Chart (Last 7 days)
+            const last7Days = Array.from({ length: 7 }, (_, i) => {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                return date.toISOString().split('T')[0];
+            }).reverse();
+
+            const dailyCounts = last7Days.map(date => {
+                return files.filter(file => file.upload_date && file.upload_date.startsWith(date)).length;
+            });
+
+            const activityCanvas = document.getElementById('activityChart');
+            if (activityCanvas) {
+                const activityCtx = activityCanvas.getContext('2d');
+                if (activityChart) activityChart.destroy();
+
+                activityChart = new Chart(activityCtx, {
+                    type: 'line',
+                    data: {
+                        labels: last7Days.map(date => new Date(date).toLocaleDateString()),
+                        datasets: [{
+                            label: 'Files Uploaded',
+                            data: dailyCounts,
+                            borderColor: '#3b82f6', // Updated color
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)', // Updated color
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            // File Type Chart
+            const fileTypeCanvas = document.getElementById('fileTypeChart');
+            if (fileTypeCanvas) {
+                const fileTypes = {};
+                files.forEach(file => {
+                    const ext = file.original_filename ? file.original_filename.split('.').pop()?.toLowerCase() || 'other' : 'other';
+                    fileTypes[ext] = (fileTypes[ext] || 0) + 1;
+                });
+
+                const fileTypeCtx = fileTypeCanvas.getContext('2d');
+                if (fileTypeChart) fileTypeChart.destroy();
+
+                fileTypeChart = new Chart(fileTypeCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(fileTypes),
+                        datasets: [{
+                            data: Object.values(fileTypes),
+                            // Updated color palette
+                            backgroundColor: [
+                                '#3b82f6', '#10b981', '#f59e0b', '#ef4444',
+                                '#8b5cf6', '#06b6d4', '#4c1d95', '#f97316'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        async function loadFiles() {
+            try {
+                const response = await fetch('/files', {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    allFiles = result.files || [];
+                    displayFiles();
+
+                    // Load admin data if needed
+                    if (userRole === 'admin') {
+                        loadAdminData();
+                    }
+                } else {
+                    throw new Error(result.error || 'Failed to load files');
+                }
+            } catch (error) {
+                console.error('Files load error:', error);
+            }
+        }
+
+        async function loadAdminData() {
+            try {
+                const response = await fetch('/api/admin/users', {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    displayUsers(result.users || []);
+                }
+            } catch (error) {
+                console.error('Admin data error:', error);
+            }
+        }
+
+        function displayFiles() {
+            const myFilesContainer = document.getElementById('myFilesContainer');
+            const allFilesContainer = document.getElementById('allFilesContainer');
+            const noMyFilesMessage = document.getElementById('noMyFilesMessage');
+            const noAllFilesMessage = document.getElementById('noAllFilesMessage');
+
+            if (!currentUser) return;
+
+            // Filter files for current user
+            const myFiles = allFiles.filter(file => file.uploaded_by_id === currentUser.uid);
+            const allFilesList = userRole === 'admin' ? allFiles : [];
+
+            // Display my files
+            if (myFilesContainer && noMyFilesMessage) {
+                if (myFiles.length === 0) {
+                    noMyFilesMessage.classList.remove('hidden');
+                    myFilesContainer.innerHTML = '';
+                } else {
+                    noMyFilesMessage.classList.add('hidden');
+                    myFilesContainer.innerHTML = myFiles.map(file => createFileCard(file)).join('');
+                }
+            }
+
+            // Display all files (admin only)
+            if (userRole === 'admin' && allFilesContainer && noAllFilesMessage) {
+                if (allFilesList.length === 0) {
+                    noAllFilesMessage.classList.remove('hidden');
+                    allFilesContainer.innerHTML = '';
+                } else {
+                    noAllFilesMessage.classList.add('hidden');
+                    allFilesContainer.innerHTML = allFilesList.map(file => createFileCard(file, true)).join('');
+                }
+            }
+        }
+
+        function displayUsers(users) {
+            const usersTableBody = document.getElementById('usersTableBody');
+
+            if (usersTableBody) {
+                usersTableBody.innerHTML = users.map(user => `
+                    <tr class="hover:bg-gray-50 transition duration-150">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${user.username || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-600">${user.email || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900 font-semibold">${user.file_count || 0}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-500">${user.joined_date ? new Date(user.joined_date).toLocaleDateString() : 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${user.is_admin ? 'bg-indigo-100 text-indigo-800' : 'bg-green-100 text-green-800'}">
+                                ${user.is_admin ? 'Admin' : 'User'}
+                            </span>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function createFileCard(file, isAdminView = false) {
+            const fileSize = formatFileSize(file.file_size || 0);
+            const uploadDate = file.upload_date ? new Date(file.upload_date).toLocaleDateString() : 'Unknown';
+            const canDelete = isAdminView || (currentUser && file.uploaded_by_id === currentUser.uid);
+            const storageBadge = file.storage_type === 'telegram'
+                ? '<span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-medium ml-2 border border-blue-200">Telegram</span>'
+                : '<span class="text-xs bg-gray-50 text-gray-700 px-2 py-0.5 rounded-full font-medium ml-2 border border-gray-200">Local</span>';
+            const fileIcon = getFileIcon(file.mime_type || '');
+
+            return `
+                <div class="file-card">
+                    <div class="p-5 flex-grow">
+                        <div class="flex items-center mb-3">
+                            <span class="text-2xl mr-3">${fileIcon}</span>
+                            <div class="flex flex-col min-w-0 flex-grow">
+                                <h4 class="font-bold text-lg text-gray-800 truncate" title="${file.original_filename || 'Unknown'}">${file.original_filename || 'Unknown'}</h4>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <p class="text-sm text-gray-600">Size: <span class="font-medium text-gray-800">${fileSize}</span></p>
+                            ${storageBadge}
+                        </div>
+                        <p class="text-xs text-gray-500 mb-1">Uploaded: ${uploadDate}</p>
+                        ${isAdminView ? `<p class="text-xs text-gray-500">By: <span class="font-medium">${file.uploaded_by || 'Unknown'}</span></p>` : ''}
+                    </div>
+                    <div class="p-3 bg-gray-50 border-t border-gray-200 flex justify-between">
+                        <button onclick="downloadFile('${file.id}', '${file.original_filename || 'file'}')" 
+                                class="text-indigo-600 hover:text-indigo-800 font-bold text-sm transition flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download
+                        </button>
+                        ${canDelete ? `
+                        <button onclick="deleteFile('${file.id}', '${file.original_filename || 'file'}')" 
+                                class="text-red-600 hover:text-red-800 font-bold text-sm transition flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Delete
+                        </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- DRAG AND DROP (Original logic maintained) ---
+        function setupDragAndDrop() {
+            const uploadArea = document.querySelector('.upload-area');
+            if (!uploadArea) return;
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() {
+                // Updated highlight classes for the new design
+                uploadArea.classList.add('bg-indigo-100', 'border-indigo-600', 'ring-4', 'ring-indigo-200');
+            }
+
+            function unhighlight() {
+                // Updated unhighlight classes
+                uploadArea.classList.remove('bg-indigo-100', 'border-indigo-600', 'ring-4', 'ring-indigo-200');
+            }
+
+            uploadArea.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFileSelect(files);
+            }
+        }
+
+        // --- INITIALIZATION (Original logic maintained) ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeFirebase();
+            setupDragAndDrop();
+
+            // Check if we're already authenticated
+            if (auth && auth.currentUser) {
+                await handleUserSignIn(auth.currentUser);
+            }
+        });
+
+        // Make functions globally available (Original global functions maintained)
+        window.handleFileSelect = handleFileSelect;
+        window.downloadFile = downloadFile;
+        window.deleteFile = deleteFile;
+        window.handleAuth = handleAuth;
+        window.toggleAuthMode = toggleAuthMode;
+        window.logout = logout;
+        window.showTab = showTab;
+        window.closeMessageModal = closeMessageModal;
+
+        // Added the utility function formatFileSize to the window object so it can be used in dynamic HTML (like file cards)
+        window.formatFileSize = formatFileSize;
+    </script>
+</body>
+
+</html>
